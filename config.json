@@ -1,0 +1,7 @@
+{
+  "confidence_threshold": 0.70,
+  "min_brightness": 12,
+  "max_brightness": 252,
+  "min_sharpness": 12,
+  "max_upload_mb": 15
+}

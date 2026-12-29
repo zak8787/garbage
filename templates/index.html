@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>校園垃圾分類辨識系統</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <h1>校園垃圾分類辨識系統</h1>
+  <nav>
+    <button data-tab="use" class="on">辨識</button>
+    <button data-tab="steps">處理過程</button>
+    {% if admin %}<button data-tab="admin">紀錄管理 <span id="badge" hidden></span></button>{% endif %}
+  </nav>
+</header>
+
+<main id="use">
+  <section class="photo">
+    <div id="drop">
+      <div id="empty">
+        <p class="big">放一張照片進來</p>
+        <p>支援寶特瓶、鋁罐、紙杯。一次拍一件，讓物品填滿畫面的一半以上。</p>
+      </div>
+      <video id="video" playsinline muted hidden></video>
+      <div id="stage" hidden><img id="preview" alt="待辨識的照片"><div id="box" hidden></div></div>
+    </div>
+    <div class="row">
+      <label class="btn">選擇或拍攝照片<input id="file" type="file" accept="image/jpeg,image/png"></label>
+      <button id="cam" class="btn ghost">開啟鏡頭</button>
+      <button id="go" class="btn main" disabled>開始辨識</button>
+    </div>
+    <p id="hint" class="note" hidden>背景複雜時，可在照片上拖曳框出物品再辨識，或 <button id="auto1" class="link">自動框選</button>、<button id="clear" class="link">清除框選</button>。</p>
+    <div id="samples"></div>
+  </section>
+  <section id="result" aria-live="polite">
+    <p class="note">辨識結果會顯示在這裡。</p>
+  </section>
+</main>
+
+<main id="steps" hidden>
+  <section class="wide">
+    <div class="controls">
+      <label>門檻 T <output id="tOut">自動</output><input id="t" type="range" min="0" max="254" value="120"></label>
+      <label class="check"><input id="auto" type="checkbox" checked> 自動決定 T（Otsu）</label>
+      <label>面積下限 <output id="aOut">500</output><input id="area" type="range" min="1" max="5000" value="500"></label>
+    </div>
+    <p id="stepText" class="note">請先在「辨識」頁選一張照片。</p>
+    <div id="stageGrid"></div>
+  </section>
+</main>
+
+{% if admin %}
+<main id="admin" hidden>
+  <section class="wide">
+    <div id="stats"></div>
+    <div class="row filters">
+      <select id="fLabel" aria-label="類別"><option value="">所有類別</option>{% for k, r in rules.items() %}<option value="{{ k }}">{{ r.name }}</option>{% endfor %}</select>
+      <select id="fStatus" aria-label="狀態"><option value="">所有狀態</option><option value="pending">待確認</option><option value="confirmed">使用者已確認</option><option value="corrected">管理者已修正</option><option value="verified">管理者已確認</option></select>
+      <a id="csv" class="btn ghost" href="/api/records.csv">下載 CSV</a>
+    </div>
+    <div id="list"></div>
+  </section>
+</main>
+{% endif %}
+<div id="toast" role="alert" hidden></div>
+<script>window.RULES = {{ rules|tojson }}; window.THRESHOLD = {{ threshold|tojson }};</script>
+<script src="/static/app.js"></script>
+</body>
+</html>
